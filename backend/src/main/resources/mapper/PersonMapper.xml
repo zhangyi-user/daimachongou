@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.personnel.backend.mapper.PersonMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.example.personnel.backend.entity.Person">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="department" property="department"/>
+        <result column="position" property="position"/>
+        <result column="address" property="address"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, name, gender, email, phone, department, position, address, created_at, updated_at
+    </sql>
+
+    <!-- 根据ID查询人员 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有人员 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons
+        ORDER BY id DESC
+    </select>
+
+    <!-- 分页查询人员列表 -->
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons
+        ORDER BY id DESC
+    </select>
+
+    <!-- 查询总记录数 -->
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM persons
+    </select>
+
+    <!-- 根据条件搜索人员 -->
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    name LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR department LIKE CONCAT('%', #{keyword}, '%')
+                    OR position LIKE CONCAT('%', #{keyword}, '%')
+                    OR address LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增人员 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO persons (
+            name,
+            gender,
+            email,
+            phone,
+            department,
+            position,
+            address,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{name},
+            #{gender},
+            #{email},
+            #{phone},
+            #{department},
+            #{position},
+            #{address},
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <!-- 更新人员信息 -->
+    <update id="update">
+        UPDATE persons
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="department != null">
+                department = #{department},
+            </if>
+            <if test="position != null">
+                position = #{position},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据ID删除人员 -->
+    <delete id="deleteById">
+        DELETE FROM persons WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除人员 -->
+    <delete id="batchDelete">
+        DELETE FROM persons WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
