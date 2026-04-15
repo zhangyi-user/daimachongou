@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.personnel.backend.mapper.PersonMapper">
+
+    <cache eviction="LRU" flushInterval="60000" size="512" readOnly="true"/>
+
+    <resultMap id="PersonResultMap" type="com.example.personnel.backend.entity.Person">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="gender" property="gender" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="department" property="department" jdbcType="VARCHAR"/>
+        <result column="position" property="position" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        p.id, p.name, p.gender, p.email, p.phone, p.department, p.position, p.address, p.created_at, p.updated_at
+    </sql>
+
+    <select id="findAll" resultMap="PersonResultMap" useCache="true">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons p FORCE INDEX (PRIMARY)
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="findById" resultMap="PersonResultMap" parameterType="java.lang.Long" useCache="true">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons p FORCE INDEX (PRIMARY)
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findByPage" resultMap="PersonResultMap" useCache="false">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons p FORCE INDEX (PRIMARY)
+        ORDER BY p.id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.example.personnel.backend.entity.Person" useGeneratedKeys="true" keyProperty="id" flushCache="true">
+        INSERT INTO persons (
+            name, gender, email, phone, department, position, address, created_at, updated_at
+        ) VALUES (
+            #{name}, #{gender}, #{email}, #{phone}, #{department}, #{position}, #{address},
+            NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.example.personnel.backend.entity.Person" flushCache="true">
+        UPDATE persons p
+        <set>
+            <if test="name != null">p.name = #{name},</if>
+            <if test="gender != null">p.gender = #{gender},</if>
+            <if test="email != null">p.email = #{email},</if>
+            <if test="phone != null">p.phone = #{phone},</if>
+            <if test="department != null">p.department = #{department},</if>
+            <if test="position != null">p.position = #{position},</if>
+            <if test="address != null">p.address = #{address},</if>
+            p.updated_at = NOW()
+        </set>
+        WHERE p.id = #{id}
+        LIMIT 1
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long" flushCache="true">
+        DELETE FROM persons
+        WHERE id = #{id}
+        LIMIT 1
+    </delete>
+
+    <select id="search" resultMap="PersonResultMap" parameterType="java.lang.String" useCache="false">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM persons p
+        WHERE p.id IN (
+            SELECT id FROM persons WHERE name LIKE CONCAT('%', #{keyword}, '%')
+            UNION
+            SELECT id FROM persons FORCE INDEX (idx_department) WHERE department LIKE CONCAT('%', #{keyword}, '%')
+            UNION
+            SELECT id FROM persons FORCE INDEX (idx_position) WHERE position LIKE CONCAT('%', #{keyword}, '%')
+        )
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="countAll" resultType="java.lang.Long" useCache="true">
+        SELECT COUNT(*) FROM persons
+    </select>
+
+</mapper>
