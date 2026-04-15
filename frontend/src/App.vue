@@ -1,0 +1,23 @@
+<script setup>
+import PersonManage from './components/PersonManage.vue'
+</script>
+
+<template>
+  <div id="app">
+    <PersonManage />
+  </div>
+</template>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#app {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+</style>
