@@ -1,13 +1,12 @@
 package com.example.personnel.backend.controller;
 
+import com.example.personnel.backend.common.Result;
 import com.example.personnel.backend.entity.Person;
 import com.example.personnel.backend.service.PersonService;
+import com.github.pagehelper.PageInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -19,70 +18,79 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class PersonController {
 
+    private static final Logger log = LoggerFactory.getLogger(PersonController.class);
+
     @Autowired
     private PersonService personService;
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> getAllPersons(
+    public Result<Map<String, Object>> getAllPersons(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir) {
+            @RequestParam(defaultValue = "10") int size) {
         
-        Sort sort = sortDir.equalsIgnoreCase("asc") ? 
-                Sort.by(sortBy).ascending() : 
-                Sort.by(sortBy).descending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-        
-        Page<Person> personPage = personService.findAll(pageable);
+        log.info("分页查询人员列表，页码：{}，每页数量：{}", page, size);
+        PageInfo<Person> pageInfo = personService.findAll(page, size);
         
         Map<String, Object> response = new HashMap<>();
-        response.put("content", personPage.getContent());
-        response.put("totalElements", personPage.getTotalElements());
-        response.put("totalPages", personPage.getTotalPages());
-        response.put("currentPage", personPage.getNumber());
-        response.put("size", personPage.getSize());
+        response.put("content", pageInfo.getList());
+        response.put("totalElements", pageInfo.getTotal());
+        response.put("totalPages", pageInfo.getPages());
+        response.put("currentPage", page);
+        response.put("size", pageInfo.getPageSize());
         
-        return ResponseEntity.ok(response);
+        return Result.success("查询成功", response);
     }
 
     @GetMapping("/list")
-    public ResponseEntity<List<Person>> getAllPersonsList() {
-        return ResponseEntity.ok(personService.findAll());
+    public Result<List<Person>> getAllPersonsList() {
+        log.info("查询所有人员列表");
+        List<Person> list = personService.findAll();
+        return Result.success("查询成功", list);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Person> getPersonById(@PathVariable Long id) {
-        return personService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Result<Person> getPersonById(@PathVariable Long id) {
+        log.info("查询人员详情，ID：{}", id);
+        Person person = personService.findById(id);
+        if (person != null) {
+            return Result.success("查询成功", person);
+        }
+        return Result.error(404, "未找到该人员信息");
     }
 
     @PostMapping
-    public ResponseEntity<Person> createPerson(@RequestBody Person person) {
+    public Result<Person> createPerson(@RequestBody Person person) {
+        log.info("新增人员信息：{}", person.getName());
         Person saved = personService.save(person);
-        return ResponseEntity.ok(saved);
+        return Result.success("新增成功", saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Person> updatePerson(@PathVariable Long id, @RequestBody Person person) {
+    public Result<Person> updatePerson(@PathVariable Long id, @RequestBody Person person) {
+        log.info("更新人员信息，ID：{}", id);
         Person updated = personService.update(id, person);
         if (updated != null) {
-            return ResponseEntity.ok(updated);
+            return Result.success("更新成功", updated);
         }
-        return ResponseEntity.notFound().build();
+        return Result.error(404, "未找到该人员信息");
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> deletePerson(@PathVariable Long id) {
-        personService.deleteById(id);
-        Map<String, String> response = new HashMap<>();
-        response.put("message", "删除成功");
-        return ResponseEntity.ok(response);
+    public Result<Map<String, String>> deletePerson(@PathVariable Long id) {
+        log.info("删除人员信息，ID：{}", id);
+        boolean deleted = personService.deleteById(id);
+        if (deleted) {
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "删除成功");
+            return Result.success(response);
+        }
+        return Result.error(404, "未找到该人员信息");
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Person>> searchPersons(@RequestParam String keyword) {
-        return ResponseEntity.ok(personService.search(keyword));
+    public Result<List<Person>> searchPersons(@RequestParam String keyword) {
+        log.info("搜索人员信息，关键词：{}", keyword);
+        List<Person> list = personService.search(keyword);
+        return Result.success("搜索成功", list);
     }
 }

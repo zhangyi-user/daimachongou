@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/personnel_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 042421
+    hikari:
+      minimum-idle: 3
+      maximum-pool-size: 10
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    cache-enabled: false
+
+logging:
+  level:
+    com.example.personnel.backend: debug
+    com.example.personnel.backend.mapper: trace
+    org.springframework.web: debug

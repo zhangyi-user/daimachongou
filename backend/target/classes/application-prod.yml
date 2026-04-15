@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:personnel_db}?useUnicode=true&characterEncoding=utf8&useSSL=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:042421}
+    hikari:
+      minimum-idle: 10
+      maximum-pool-size: 50
+      max-lifetime: 300000
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+    cache-enabled: true
+
+server:
+  tomcat:
+    threads:
+      max: 500
+      min-spare: 50
+
+logging:
+  level:
+    root: warn
+    com.example.personnel.backend: info
+    com.example.personnel.backend.mapper: warn
+    org.springframework.web: warn
