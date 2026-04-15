@@ -1,5 +1,9 @@
 C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\service\PersonService.java
 C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\entity\Person.java
 C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\PersonnelBackendApplication.java
+C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\common\PageResult.java
+C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\exception\BusinessException.java
 C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\controller\PersonController.java
-C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\repository\PersonRepository.java
+C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\exception\GlobalExceptionHandler.java
+C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\common\Result.java
+C:\Users\Mayn\工作目录\daimachongou\backend\src\main\java\com\example\personnel\backend\mapper\PersonMapper.java

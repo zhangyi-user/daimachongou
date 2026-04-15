@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.personnel.backend.mapper.PersonMapper">
+
+    <resultMap id="PersonResultMap" type="com.example.personnel.backend.entity.Person">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="department" column="department"/>
+        <result property="position" column="position"/>
+        <result property="address" column="address"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, gender, email, phone, department, position, address, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="PersonResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM persons
+        ORDER BY id DESC
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="PersonResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM persons
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.personnel.backend.entity.Person" 
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO persons (name, gender, email, phone, department, position, address, created_at, updated_at)
+        VALUES (#{name}, #{gender}, #{email}, #{phone}, #{department}, #{position}, #{address}, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.example.personnel.backend.entity.Person">
+        UPDATE persons
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="department != null">department = #{department},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="address != null">address = #{address},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM persons WHERE id = #{id}
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM persons
+    </select>
+
+    <select id="findByPage" resultMap="PersonResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM persons
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="search" parameterType="String" resultMap="PersonResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM persons
+        WHERE name LIKE CONCAT('%', #{keyword}, '%')
+           OR email LIKE CONCAT('%', #{keyword}, '%')
+           OR phone LIKE CONCAT('%', #{keyword}, '%')
+           OR department LIKE CONCAT('%', #{keyword}, '%')
+           OR position LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY id DESC
+    </select>
+
+</mapper>

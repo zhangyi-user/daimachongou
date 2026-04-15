@@ -1,52 +1,61 @@
 package com.example.personnel.backend.entity;
 
-import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+/**
+ * 人员信息实体类
+ * 对应数据库表 persons
+ */
 @Data
-@Entity
-@Table(name = "persons")
 public class Person {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    /**
+     * 主键ID
+     */
     private Long id;
 
-    @Column(nullable = false, length = 50)
+    /**
+     * 姓名
+     */
     private String name;
 
-    @Column(length = 10)
+    /**
+     * 性别
+     */
     private String gender;
 
-    @Column(length = 100)
+    /**
+     * 电子邮箱
+     */
     private String email;
 
-    @Column(length = 20)
+    /**
+     * 联系电话
+     */
     private String phone;
 
-    @Column(length = 100)
+    /**
+     * 所属部门
+     */
     private String department;
 
-    @Column(length = 50)
+    /**
+     * 职位
+     */
     private String position;
 
-    @Column(length = 200)
+    /**
+     * 地址
+     */
     private String address;
 
-    @Column(name = "created_at")
+    /**
+     * 创建时间
+     */
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    /**
+     * 更新时间
+     */
     private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
 }
